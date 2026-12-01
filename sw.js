@@ -5,12 +5,13 @@
  * کرده‌اند تا ابد همان نسخه‌ی قدیمی را نشان می‌دهند. با عوض شدن VERSION،
  * حافظه‌ی قبلی پاک و نسخه‌ی تازه گرفته می‌شود.
  */
-var VERSION = 'morghino-v7';
+var VERSION = 'morghino-v8';
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
+  './js/native.js',
   './js/jalali.js',
   './js/merge.js',
   './js/store.js',

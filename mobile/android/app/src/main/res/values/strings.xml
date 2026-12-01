@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">مرغینو</string>
+    <string name="title_activity_main">مرغینو</string>
+    <string name="package_name">ir.morghino.app</string>
+    <string name="custom_url_scheme">ir.morghino.app</string>
+</resources>

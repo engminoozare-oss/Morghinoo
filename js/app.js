@@ -230,9 +230,10 @@
              global.Sync.isOn() ? 'روشن' : 'خاموش') +
         item('notif', '🔔', 'اعلان‌ها و یادآوری') +
         (isManager ? item('settings', '⚙️', 'تنظیمات و رمزها') : '') +
-        item('install', '📲', 'نصب برنامه روی گوشی/ویندوز') +
+        (global.Native.isApp ? '' : item('install', '📲', 'نصب برنامه روی گوشی/ویندوز')) +
         (isManager ? item('backup', '💾', 'پشتیبان‌گیری و بازیابی') : '') +
         item('about', 'ℹ️', 'راهنما') +
+        item('contact', '✉️', 'درباره‌ی ما و تماس') +
         item('switch-user', '🔁', 'تعویض کاربر') +
         '</div>',
       footer: null
@@ -378,15 +379,9 @@
       },
       onAct: function (act) {
         if (act !== 'export') return;
-        var blob = new Blob([Store.exportJSON()], { type: 'application/json' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'morghino-backup-' + J.todayISO() + '.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-        UI.toast('فایل پشتیبان ساخته شد');
+        global.Native.saveTextFile('morghino-backup-' + J.todayISO() + '.json', Store.exportJSON(), 'application/json')
+          .then(function (r) { if (r !== 'cancelled') UI.toast('فایل پشتیبان ساخته شد'); })
+          .catch(function () { UI.toast('ساخت فایل پشتیبان ناموفق بود'); });
       }
     });
   }
@@ -477,8 +472,7 @@
           }
           if (act === 'sync-share') {
             var txt = 'برنامه‌ی مرغینو — برای اتصال:\nآدرس سرور: ' + cfg.url + '\nکد مرغداری: ' + cfg.farmId;
-            if (navigator.share) navigator.share({ text: txt }).catch(function () {});
-            else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { UI.toast('کپی شد ✅'); });
+            shareOrCopy(txt, 'کد مرغداری');
           }
           if (act === 'sync-off') {
             UI.confirmBox('قطع اتصال', 'این گوشی دیگر با بقیه همگام نمی‌شود. اطلاعات روی خودش می‌ماند.', function () {
@@ -583,8 +577,7 @@
       onAct: function (act) {
         if (act !== 'share-code') return;
         var txt = 'برنامه‌ی مرغینو — برای اتصال:\nآدرس سرور: ' + url + '\nکد مرغداری: ' + farmId;
-        if (navigator.share) navigator.share({ text: txt }).catch(function () {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { UI.toast('کپی شد ✅'); });
+        shareOrCopy(txt, 'کد مرغداری');
       }
     });
   }
@@ -605,6 +598,37 @@
           'روی همین دستگاه. اینترنت لازم نیست. برای اطمینان، از منو فایل پشتیبان بگیرید.</p></div>' +
         '<p class="tiny muted center">مرغینو نسخه‌ی ' + J.faDigits(APP_VERSION) + '</p>',
       footer: '<button class="btn ghost" data-act="close-modal">بستن</button>'
+    });
+  }
+
+  /** فرستادن متن با برنامه‌های گوشی؛ اگر نشد، کپی در حافظه */
+  function shareOrCopy(txt, title) {
+    global.Native.shareText(txt, title).then(function (r) {
+      if (r === 'copied') UI.toast('کپی شد ✅');
+    }).catch(function () { UI.toast('امکان اشتراک‌گذاری نیست'); });
+  }
+
+  var CONTACT_EMAIL = 'engminoozare@gmail.com';
+
+  function contactDialog() {
+    UI.modal({
+      title: '✉️ درباره‌ی ما',
+      body:
+        '<div class="card"><h3>🐔 داستان مرغینو</h3><p>' +
+          'مرغینو در ابتدا برای رفع نیاز شخصی و مدیریت مرغداری خودمان ساخته شد. ' +
+          'بعد از اینکه همکاران مرغدار آن را دیدند و درخواست کردند، تصمیم گرفتیم آن را ' +
+          '<strong>به‌صورت رایگان</strong> در اختیار همه قرار دهیم.</p></div>' +
+        '<div class="card"><h3>💬 تماس با ما</h3><p>' +
+          'برای هرگونه نظر، پیشنهاد یا گزارش مشکل، خوشحال می‌شویم با ما در ارتباط باشید.</p>' +
+          '<a class="btn block" href="mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('مرغینو') + '" ' +
+            'dir="ltr" style="margin-top:10px;text-decoration:none">' + CONTACT_EMAIL + '</a>' +
+          '<button class="btn ghost block" data-act="copy-email" style="margin-top:8px">📋 کپی آدرس ایمیل</button></div>' +
+        '<p class="tiny muted center">مرغینو نسخه‌ی ' + J.faDigits(APP_VERSION) + '</p>',
+      footer: '<button class="btn ghost" data-act="close-modal">بستن</button>',
+      onAct: function (act) {
+        if (act !== 'copy-email') return;
+        if (navigator.clipboard) navigator.clipboard.writeText(CONTACT_EMAIL).then(function () { UI.toast('کپی شد ✅'); });
+      }
     });
   }
 
@@ -689,6 +713,7 @@
     'backup': function () { backupDialog(); },
     'install': function () { installDialog(); },
     'about': function () { aboutDialog(); },
+    'contact': function () { contactDialog(); },
     'switch-user': function () { UI.closeModal(); Store.logout(); showLogin(); },
     'logout': function () { UI.closeModal(); Store.logout(); showLogin(); },
     'summary-save': function () { saveSummary(); UI.toast('جمع‌بندی ذخیره شد ✅'); },
@@ -696,9 +721,7 @@
     'print': function () { window.print(); },
     'share': function () {
       var txt = Views.reportText(Store.activeCycle(), Store.isManager());
-      if (navigator.share) navigator.share({ title: 'گزارش مرغینو', text: txt }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { UI.toast('گزارش کپی شد ✅'); });
-      else UI.toast('امکان اشتراک‌گذاری نیست');
+      shareOrCopy(txt, 'گزارش مرغینو');
     },
     'close-cycle': function () {
       UI.confirmBox('بستن دوره', 'دوره بسته شود؟ بعد از آن فقط برای مطالعه باقی می‌ماند.', function () {
@@ -726,7 +749,7 @@
       var act = btn.getAttribute('data-act');
       // فقط کارهای منو در پنجره‌ها اجرا می‌شوند؛ بقیه را خود پنجره مدیریت می‌کند
       if (['cycle-new', 'cycle-edit', 'cycles', 'settings', 'notif', 'backup', 'install',
-           'about', 'switch-user', 'logout', 'vaccine-add', 'sync'].indexOf(act) >= 0) {
+           'about', 'contact', 'switch-user', 'logout', 'vaccine-add', 'sync'].indexOf(act) >= 0) {
         ev.preventDefault();
         UI.closeModal();
         actions[act](btn);
@@ -757,6 +780,7 @@
      سرویس‌ورکر جدید بلافاصله جای قبلی را می‌گیرد و صفحه یک‌بار خودش
      تازه می‌شود. */
   function setupServiceWorker() {
+    if (global.Native.isApp) return;           // در اپ اندروید فایل‌ها داخل خود برنامه‌اند
     if (!('serviceWorker' in navigator)) return;
     var reloading = false;
     // بار اولی که برنامه باز می‌شود سرویس‌ورکر تازه نصب می‌شود و کنترل را
@@ -786,14 +810,18 @@
   /* ================= شروع ================= */
 
   function init() {
+    // ثبت سرویس‌ورکر به رویداد load وابسته است، پس نباید منتظر چیزی بماند
+    setupServiceWorker();
+    global.Native.init().then(start, start);
+  }
+
+  function start() {
     Store.load();
     bindLogin();
     bindApp();
 
     if (Store.session()) showApp();
     else showLogin();
-
-    setupServiceWorker();
   }
 
   global.App = { render: render, init: init, showLogin: showLogin };

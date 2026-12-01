@@ -696,3 +696,6 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .wt-box .v.none { font-size: 16px; color: var(--muted); font-weight: 700; }
 .wt-box .v .u { font-size: 12px; font-weight: 700; color: var(--muted); }
 .wt-box .when { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* اپ اندروید: چاپ در WebView کار نمی‌کند؛ اشتراک‌گذاری جای آن را می‌گیرد */
+.is-app [data-act="print"] { display: none; }

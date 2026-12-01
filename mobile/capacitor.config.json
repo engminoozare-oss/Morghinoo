@@ -1,0 +1,16 @@
+{
+  "appId": "ir.morghino.app",
+  "appName": "مرغینو",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_morghino",
+      "iconColor": "#F08A28"
+    }
+  }
+}

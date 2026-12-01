@@ -1,0 +1,101 @@
+# ساخت APK مرغینو برای کافه‌بازار
+#
+# با هر push روی شاخه‌ها (یا دستی از تب Actions) اجرا می‌شود و فایل‌های
+# APK و AAB امضاشده را در بخش Artifacts همان اجرا قرار می‌دهد.
+#
+# Secretهای لازم (Settings → Secrets and variables → Actions):
+#   MORGHINO_KEYSTORE_BASE64    فایل keystore به صورت base64
+#   MORGHINO_KEYSTORE_PASSWORD  رمز keystore
+#   MORGHINO_KEY_ALIAS          نام کلید (alias)
+#   MORGHINO_KEY_PASSWORD       رمز کلید
+# اگر این‌ها تنظیم نشده باشند، فقط نسخه‌ی آزمایشی (debug) ساخته می‌شود.
+name: Android APK (Cafe Bazaar)
+
+on:
+  push:
+    branches: ["android-bazaar", "claude/poultry-farm-management-app-pctlpa"]
+    paths:
+      - "index.html"
+      - "css/**"
+      - "js/**"
+      - "icons/**"
+      - "mobile/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install
+        run: npm ci
+
+      - name: Copy web app into Android project
+        run: npm run sync
+
+      - name: Prepare signing key
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MORGHINO_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/morghino.keystore"
+            echo "path=$RUNNER_TEMP/morghino.keystore" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Signing secrets are not set; building a debug APK only."
+          fi
+
+      - name: Build signed release (APK + AAB)
+        if: steps.sign.outputs.path != ''
+        working-directory: mobile/android
+        env:
+          MORGHINO_KEYSTORE_PATH: ${{ steps.sign.outputs.path }}
+          MORGHINO_KEYSTORE_PASSWORD: ${{ secrets.MORGHINO_KEYSTORE_PASSWORD }}
+          MORGHINO_KEY_ALIAS: ${{ secrets.MORGHINO_KEY_ALIAS }}
+          MORGHINO_KEY_PASSWORD: ${{ secrets.MORGHINO_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release.apk ../dist/morghino-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../dist/morghino-release.aab
+
+      - name: Build debug APK
+        if: steps.sign.outputs.path == ''
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/morghino-debug.apk
+
+      - name: Verify APK signature
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in dist/*.apk; do echo "== $f"; "$BT/apksigner" verify --print-certs "$f" | head -5; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morghino-android
+          path: mobile/dist/
+          if-no-files-found: error
