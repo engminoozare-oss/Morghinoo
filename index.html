@@ -50,8 +50,25 @@
         <input type="checkbox" id="pin-remember" checked>
         <span>مرا به خاطر بسپار</span>
       </label>
-      <p class="muted tiny">رمز پیش‌فرض مدیر ۱۲۳۴ و کارگر ۱۱۱۱ است. مدیر می‌تواند آن را در تنظیمات عوض کند.</p>
+      <p class="muted tiny">رمز را فراموش کرده‌اید؟ مدیر می‌تواند رمزها را در «تنظیمات» عوض کند.</p>
     </div>
+
+    <form id="login-setup" class="setup-box hidden" autocomplete="off">
+      <p class="setup-intro">👋 خوش آمدید! پیش از شروع، برای مدیر و کارگر رمز ۴ رقمی بگذارید.</p>
+      <div class="field"><label for="s-farm">نام مرغداری</label>
+        <input type="text" id="s-farm" placeholder="مثلا مرغداری امید"></div>
+      <div class="field"><label for="s-mpin">🔑 رمز مدیر (۴ رقم)</label>
+        <input type="password" id="s-mpin" inputmode="numeric" maxlength="4" dir="ltr" placeholder="····"></div>
+      <div class="field"><label for="s-mpin2">تکرار رمز مدیر</label>
+        <input type="password" id="s-mpin2" inputmode="numeric" maxlength="4" dir="ltr" placeholder="····"></div>
+      <div class="field"><label for="s-wpin">🔑 رمز کارگر (۴ رقم)</label>
+        <input type="password" id="s-wpin" inputmode="numeric" maxlength="4" dir="ltr" placeholder="····">
+        <div class="hint">این رمز را به کارگر بگویید؛ او فقط ثبت روزانه را می‌بیند.</div></div>
+      <div class="pin-error" id="setup-error"></div>
+      <button type="submit" class="btn block">✅ ذخیره و شروع</button>
+      <p class="muted tiny">رمزها فقط روی همین گوشی ذخیره می‌شوند و بعدا در «تنظیمات» قابل تغییرند.
+        اگر کارگر هستید، از مدیر بخواهید این مرحله را روی گوشی شما انجام دهد.</p>
+    </form>
   </div>
 </section>
 

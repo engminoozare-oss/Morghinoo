@@ -120,6 +120,11 @@ body { overscroll-behavior-y: contain; }
 .remember { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 14px 0 6px; font-size: 15px; }
 .remember input { width: 20px; height: 20px; }
 
+.setup-box { text-align: right; margin-top: 16px; }
+.setup-box .setup-intro { text-align: center; font-weight: 700; margin: 0 0 12px; }
+.setup-box input[type="password"] { text-align: center; letter-spacing: 6px; font-size: 20px; }
+.setup-box .pin-error { text-align: center; }
+
 .link-btn { background: none; border: 0; color: var(--info); font: inherit; font-size: 14px; cursor: pointer; padding: 4px; }
 
 /* ---------- چیدمان اصلی ---------- */

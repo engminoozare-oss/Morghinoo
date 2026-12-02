@@ -6,7 +6,7 @@
       Notify = global.Notify, UI = global.UI, Views = global.Views, Dialogs = global.Dialogs;
   var $ = UI.$, $$ = UI.$$, esc = UI.esc;
 
-  var APP_VERSION = '1.6';
+  var APP_VERSION = '1.7';
   var deferredInstall = null;
 
   /* ================= ورود ================= */
@@ -16,7 +16,9 @@
   function showLogin() {
     $('#screen-app').classList.add('hidden');
     $('#screen-login').classList.remove('hidden');
-    $('#login-roles').classList.remove('hidden');
+    var setup = Store.needsSetup();
+    $('#login-setup').classList.toggle('hidden', !setup);
+    $('#login-roles').classList.toggle('hidden', setup);
     $('#login-pin').classList.add('hidden');
     $('#login-farm').textContent = Store.get().settings.farmName || 'مدیریت مرغداری';
     pinValue = '';
@@ -66,6 +68,20 @@
 
     $('#pin-back').addEventListener('click', showLogin);
 
+    $('#login-setup').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var val = function (id) { return J.latinDigits($(id).value).trim(); };
+      var m = val('#s-mpin'), m2 = val('#s-mpin2'), w = val('#s-wpin');
+      var err = $('#setup-error');
+      if (!/^\d{4}$/.test(m) || !/^\d{4}$/.test(w)) { err.textContent = 'هر رمز باید دقیقا ۴ رقم باشد'; return; }
+      if (m !== m2) { err.textContent = 'رمز مدیر و تکرارش یکی نیستند'; return; }
+      if (m === w) { err.textContent = 'رمز مدیر و کارگر نباید یکی باشد'; return; }
+      err.textContent = '';
+      Store.setupPins($('#s-farm').value.trim(), m, w);
+      $('#login-setup').reset();
+      showApp();
+    });
+
     $('#keypad').addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-key]');
       if (!btn) return;
@@ -89,6 +105,10 @@
     render();
     handleShortcut();
     maybeAskNotifications();
+    // کسانی که از نسخه‌های قبل هنوز رمز پیش‌فرض دارند
+    if (Store.isManager() && s.settings.managerPin === '1234') {
+      setTimeout(function () { UI.toast('🔐 رمز مدیر هنوز ۱۲۳۴ است؛ لطفا در تنظیمات عوضش کنید'); }, 1500);
+    }
     Notify.startWatching(Store.activeCycle, function () { return Store.get().settings; });
 
     // همگام‌سازی: وضعیتش در سربرگ دیده می‌شود و با رسیدن داده‌ی تازه،
@@ -820,7 +840,7 @@
     bindLogin();
     bindApp();
 
-    if (Store.session()) showApp();
+    if (Store.session() && !Store.needsSetup()) showApp();
     else showLogin();
   }
 

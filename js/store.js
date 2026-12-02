@@ -40,8 +40,8 @@
       version: 3,
       sync: { url: '', farmId: '', stamp: 0, lastAt: 0 },
       settings: {
-        managerPin: '1234',
-        workerPin: '1111',
+        managerPin: '',            // در اولین اجرا مدیر خودش رمز می‌گذارد
+        workerPin: '',
         farmName: 'مرغداری من',
         reminderHour: 17,          // ساعت یادآوری روزانه
         notifications: true
@@ -283,10 +283,25 @@
   function login(role, pin, remember) {
     var s = get();
     var expected = role === 'manager' ? s.settings.managerPin : s.settings.workerPin;
-    if (String(pin) !== String(expected)) return false;
+    if (!expected || String(pin) !== String(expected)) return false;
     var data = JSON.stringify({ role: role, at: Date.now() });
     (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, data);
     return true;
+  }
+
+  /** اولین اجرا: هنوز رمزی تعیین نشده است */
+  function needsSetup() {
+    return !/^\d{4}$/.test(String(get().settings.managerPin || ''));
+  }
+
+  /** رمزهای اولیه را می‌گذارد و مدیر را وارد برنامه می‌کند */
+  function setupPins(farmName, managerPin, workerPin) {
+    var st = get().settings;
+    if (farmName) st.farmName = farmName;
+    st.managerPin = String(managerPin);
+    st.workerPin = String(workerPin);
+    save();
+    login('manager', managerPin, true);
   }
 
   function logout() {
@@ -335,6 +350,8 @@
     setDaily: setDaily,
     session: session,
     login: login,
+    needsSetup: needsSetup,
+    setupPins: setupPins,
     logout: logout,
     isManager: isManager,
     exportJSON: exportJSON,
