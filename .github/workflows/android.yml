@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # برای ساخت Release با لینک مستقیم دانلود APK
 
 jobs:
   build:
@@ -99,3 +99,17 @@ jobs:
           name: morghino-android
           path: mobile/dist/
           if-no-files-found: error
+
+      # لینک مستقیم دانلود (بدون نیاز به ورود به GitHub و بدون فایل zip):
+      # https://github.com/<owner>/<repo>/releases/download/android-latest/<file>.apk
+      - name: Publish direct download (GitHub Release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=android-latest
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "مرغینو اندروید — آخرین نسخه" \
+            --notes "آخرین فایل نصبی اندروید مرغینو، ساخته‌شده از شاخه‌ی ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). فایل .apk را روی گوشی دانلود و نصب کنید." \
+            --prerelease
