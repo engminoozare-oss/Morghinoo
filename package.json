@@ -1,6 +1,6 @@
 {
   "name": "morghino",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "مرغینو — برنامه‌ی مدیریت مرغداری و سرویس همگام‌سازی آن",
   "private": true,
   "main": "server/server.js",

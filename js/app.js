@@ -6,7 +6,7 @@
       Notify = global.Notify, UI = global.UI, Views = global.Views, Dialogs = global.Dialogs;
   var $ = UI.$, $$ = UI.$$, esc = UI.esc;
 
-  var APP_VERSION = '1.7';
+  var APP_VERSION = '1.7.1';
   var deferredInstall = null;
 
   /* ================= ورود ================= */
@@ -628,7 +628,8 @@
     }).catch(function () { UI.toast('امکان اشتراک‌گذاری نیست'); });
   }
 
-  var CONTACT_EMAIL = 'engminoozare@gmail.com';
+  var CONTACT_EMAIL = 'engineerzare17@gmail.com';
+  var CONTACT_PHONE = '09132519608';
 
   function contactDialog() {
     UI.modal({
@@ -638,16 +639,26 @@
           'مرغینو در ابتدا برای رفع نیاز شخصی و مدیریت مرغداری خودمان ساخته شد. ' +
           'بعد از اینکه همکاران مرغدار آن را دیدند و درخواست کردند، تصمیم گرفتیم آن را ' +
           '<strong>به‌صورت رایگان</strong> در اختیار همه قرار دهیم.</p></div>' +
-        '<div class="card"><h3>💬 تماس با ما</h3><p>' +
-          'برای هرگونه نظر، پیشنهاد یا گزارش مشکل، خوشحال می‌شویم با ما در ارتباط باشید.</p>' +
+        '<div class="card"><h3>📞 مشاوره‌ی مرغداری</h3><p>' +
+          'برای دریافت مشاوره درباره‌ی بهبود نرخ تبدیل، جیره‌نویسی و مدیریت فارم، ' +
+          'خوشحال می‌شویم با ما تماس بگیرید.</p>' +
+          '<a class="btn block" href="tel:' + CONTACT_PHONE + '" ' +
+            'style="margin-top:10px;text-decoration:none">📞 تماس با ' +
+            '<span dir="ltr">' + J.faDigits('0913 251 9608') + '</span></a>' +
+          '<button class="btn ghost block" data-act="copy-phone" style="margin-top:8px">📋 کپی شماره‌ی تماس</button></div>' +
+        '<div class="card"><h3>💬 انتقاد، پیشنهاد و گزارش مشکل</h3><p>' +
+          'اگر انتقاد یا پیشنهادی درباره‌ی مرغینو دارید، به مشکلی برخورده‌اید یا امکان تازه‌ای ' +
+          'برای برنامه در نظر دارید، لطفا برای ما ایمیل بفرستید.</p>' +
           '<a class="btn block" href="mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('مرغینو') + '" ' +
             'dir="ltr" style="margin-top:10px;text-decoration:none">' + CONTACT_EMAIL + '</a>' +
           '<button class="btn ghost block" data-act="copy-email" style="margin-top:8px">📋 کپی آدرس ایمیل</button></div>' +
+        '<p class="tiny muted center">طراحی و توسعه توسط <strong>راهینو</strong></p>' +
         '<p class="tiny muted center">مرغینو نسخه‌ی ' + J.faDigits(APP_VERSION) + '</p>',
       footer: '<button class="btn ghost" data-act="close-modal">بستن</button>',
       onAct: function (act) {
-        if (act !== 'copy-email') return;
-        if (navigator.clipboard) navigator.clipboard.writeText(CONTACT_EMAIL).then(function () { UI.toast('کپی شد ✅'); });
+        var text = act === 'copy-email' ? CONTACT_EMAIL : (act === 'copy-phone' ? CONTACT_PHONE : '');
+        if (!text) return;
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { UI.toast('کپی شد ✅'); });
       }
     });
   }
